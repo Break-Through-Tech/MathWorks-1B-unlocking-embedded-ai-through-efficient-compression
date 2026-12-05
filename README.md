@@ -12,7 +12,7 @@ Each member explored the data, trained their own model, and applied their own co
 | Landon Rodrin | @landonrodrin | 1D CNN, pruning + INT8 quantization |
 | Chibuzor Abia | @chibuzor-source | N/A |
 | Liezeil Jimenez | @liezeil | 2D spectrogram CNN, pruning + INT8 quantization |
-| Alayna Veeck | @alaynav | EDA |
+| Alayna Veeck | @alaynav | EDA, noise robustness testing, visualizations |
 
 ---
 
