@@ -1,0 +1,27 @@
+{
+  "name": "model_62.5_int8",
+  "status": "final",
+  "pruning": "62.5% structured (hidden 24, code 3)",
+  "quantization": "INT8 post-training static (qnnpack)",
+  "seed": 0,
+  "classes": [
+    "InnerRaceFault",
+    "Normal",
+    "OuterRaceFault"
+  ],
+  "preprocessing": {
+    "window": 4096,
+    "sample_rate_hz": 48828,
+    "bins": 100,
+    "feature_mean": 4.332981749480708,
+    "feature_std": 0.8664814694396202
+  },
+  "test_accuracy_this_model": 1.0,
+  "test_accuracy_5_seed_mean": 0.9901960730552674,
+  "test_accuracy_5_seed_worst": 0.9803921580314636,
+  "stm32f303re_emulated": {
+    "flash_bytes": 21624,
+    "weight_bytes": 2601,
+    "ram_bytes": 33500
+  }
+}

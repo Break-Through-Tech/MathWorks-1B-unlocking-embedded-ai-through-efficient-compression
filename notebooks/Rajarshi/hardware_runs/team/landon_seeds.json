@@ -1,0 +1,62 @@
+[
+  {
+    "seed": 0,
+    "baseline_fp32_test": 1.0,
+    "pruned_fp32_test": 1.0,
+    "int8_val": 1.0,
+    "int8_test": 1.0,
+    "emulated_test": 1.0,
+    "emulated_agrees": 102,
+    "host_agrees": 102,
+    "flash": 3824,
+    "ram": 10268
+  },
+  {
+    "seed": 1,
+    "baseline_fp32_test": 1.0,
+    "pruned_fp32_test": 0.9901960492134094,
+    "int8_val": 1.0,
+    "int8_test": 0.9607843160629272,
+    "emulated_test": 0.9607843137254902,
+    "emulated_agrees": 102,
+    "host_agrees": 102,
+    "flash": 3824,
+    "ram": 10268
+  },
+  {
+    "seed": 2,
+    "baseline_fp32_test": 1.0,
+    "pruned_fp32_test": 1.0,
+    "int8_val": 1.0,
+    "int8_test": 1.0,
+    "emulated_test": 1.0,
+    "emulated_agrees": 102,
+    "host_agrees": 102,
+    "flash": 3824,
+    "ram": 10268
+  },
+  {
+    "seed": 3,
+    "baseline_fp32_test": 1.0,
+    "pruned_fp32_test": 1.0,
+    "int8_val": 1.0,
+    "int8_test": 1.0,
+    "emulated_test": 1.0,
+    "emulated_agrees": 102,
+    "host_agrees": 102,
+    "flash": 3824,
+    "ram": 10268
+  },
+  {
+    "seed": 4,
+    "baseline_fp32_test": 1.0,
+    "pruned_fp32_test": 1.0,
+    "int8_val": 1.0,
+    "int8_test": 1.0,
+    "emulated_test": 1.0,
+    "emulated_agrees": 102,
+    "host_agrees": 102,
+    "flash": 3824,
+    "ram": 10268
+  }
+]
