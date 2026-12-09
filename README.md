@@ -6,8 +6,8 @@ Each member explored the data, trained their own model, and applied their own co
 
 | Name | GitHub Handle | Contribution |
 |------|---------------|--------------|
-| Maayan Matsliah | @maayanmatsliah-tech | 1D CNN, INT8 quantization |
-| Rajarshi Das | @rajarshistudy | Decision tree, standardization |
+| Maayan Matsliah | @maayanmatsliah-tech | Small and large 1D CNNs, pruning + INT8 quantization |
+| Rajarshi Das | @rajarshistudy | Decision tree, autoencoder, standardization, STM32 hardware simulation |
 | Bharathi Kaliraj | @bharathiks06 | EDA, decision tree, 1D CNN |
 | Landon Rodrin | @landonrodrin | 1D CNN, pruning + INT8 quantization |
 | Chibuzor Abia | @chibuzor-source | N/A |
@@ -18,10 +18,10 @@ Each member explored the data, trained their own model, and applied their own co
 
 ## 🎯 **Project Highlights**
 
-- Built deep learning models to diagnose bearing faults from vibration data.
-- Classified three conditions: Normal, Inner Race Fault, and Outer Race Fault.
-- Reached 99% to 100% test accuracy with CNNs. Traditional ML reached about 90%.
-- Compressed models with pruning and quantization. 
+- Built models that diagnose bearing faults from vibration data: Normal, Inner Race Fault, and Outer Race Fault.
+- Our best model, a 1D CNN with structured pruning and INT8 quantization, scored 100% on the 102 test signals (99.2% mean over 5 seeds).
+- It shrank from 60.1 KB to about 1.1 KB of weights, 14x fewer parameters.
+- On an emulated STM32F303RE microcontroller it used 10.0 KB of RAM and 3.7 KB of flash, the lowest RAM of any model we tested.
 
 ---
 
@@ -60,11 +60,24 @@ Each teammate's scripts live in `notebooks/<Name>/`.
 
 ## 🏗️ **Project Overview**
 
-**Describe:**
+This is our AI Studio project in the Break Through Tech AI Program, hosted by MathWorks.
 
-- How this project is connected to the Break Through Tech AI Program
-- Your AI Studio host company and the project objective and scope
-- The real-world significance of the problem and the potential impact of your work
+**Objective:** build a fault diagnosis system that uses vibration sensor data to identify normal, inner race, and outer race conditions. The model must preserve accuracy while using less memory, so it suits embedded devices.
+
+**Why it matters:** unplanned downtime costs an estimated $169,889 per hour on average (source: abb.com). Catching faults early can:
+
+- Reduce unplanned downtime and extend equipment life.
+- Lower maintenance cost compared with scheduled inspections or emergency repairs.
+- Improve safety by finding faults before they damage surrounding equipment.
+
+**Timeline:**
+
+| Month | Phase |
+|-------|-------|
+| August | Exploratory data analysis |
+| September | Train and compare classic ML and deep learning models |
+| November | Compress with pruning, quantization, and projection |
+| December | Compare accuracy and size, and pick a model |
 
 ---
 
@@ -77,12 +90,17 @@ Each teammate's scripts live in `notebooks/<Name>/`.
 - Classes are perfectly balanced.
 - The data came pre-segmented, balanced, and split.
 - All data comes from one lab test rig. Results may not carry to other machines.
+- The data arrived unstandardized. We compared per-sample z-score with global standardization.
 
 **EDA insights:**
 - Normal signals are steady noise.
 - Inner race faults show sharp, periodic spikes.
 - Outer race faults show smaller periodic spikes.
 - Standard deviation: 0.77 (Normal), 0.90 (Outer), 1.89 (Inner).
+
+![Signal standard deviation by bearing condition](notebooks/Bharathi/02_std_boxplot.png)
+
+![Spectrograms of the three bearing conditions](notebooks/Alayna/spectrograms.png)
 
 ---
 
@@ -109,23 +127,38 @@ Each teammate's scripts live in `notebooks/<Name>/`.
 
 ## 📈 **Results & Key Findings**
 
-**You might consider describing the following (as applicable):**
+### Best model: 1D CNN, structured pruning (4-8-16 filters) + INT8
 
-* Performance metrics (e.g., Accuracy, F1 score, RMSE)
-* How your model performed
-* Insights from evaluating model fairness
+![Parameters, weight storage and accuracy before and after compression](notebooks/Rajarshi/hardware_runs/team/landon_compression.png)
 
-**Potential visualizations to include:**
+### Hardware simulation
 
-* Confusion matrix, precision-recall curve, feature importance plot, prediction distribution, outputs from fairness or explainability tools
+We ran the compressed models on an emulated STM32F303RE (512 KB flash, 64 KB RAM). Flash is the whole compiled program, not only the weights. See [the simulation notes](notebooks/Rajarshi/hardware_runs/team/README.md) for the method and its limits.
+
+![Accuracy, RAM and flash of each compressed model on the STM32F303RE](notebooks/Rajarshi/hardware_runs/team/simulation_results.png)
+
+### What we learned
+
+- Models can get very small. Several kept 100% test accuracy with only a few KB.
+- Turning vibration into spectrograms let us use image-classification models on sensor data.
+- Unstructured pruning saved no memory. Size only dropped when we removed whole filters.
 
 ---
 
 ## 🚀 **Next Steps**
 
-- Test on other bearing datasets and noisier signals.
-- Deploy the compressed model to real embedded hardware and measure on-device latency and memory.
-- Limitations: one test rig, a small test set (102 samples), and 100% accuracy leaves little room to tell models apart.
+**Limitations**
+
+- Lab-only data: every signal came from one test rig in controlled conditions.
+- The test set (102 signals, 34 per class) is too small to separate our best models. One mistake moves accuracy by about 1%.
+- The models only know three classes. A new or combined fault is forced into one of them.
+
+**Potential next steps**
+
+- Test on the original dataset's real-world recordings and on noisy signals.
+- Build a simple UI to compare accuracy, size, and speed across models.
+- Train an anomaly detector on Normal data to flag unknown faults.
+- Run the models on a physical board to measure latency and power.
 
 ---
 
