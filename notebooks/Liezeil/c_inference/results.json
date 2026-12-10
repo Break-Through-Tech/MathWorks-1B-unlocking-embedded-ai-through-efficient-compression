@@ -1,0 +1,68 @@
+{
+  "test_spectrograms": 102,
+  "layers": [
+    {
+      "name": "quantize",
+      "values": 510510,
+      "mismatched": 0,
+      "max_diff": 0
+    },
+    {
+      "name": "conv1+relu",
+      "values": 1927800,
+      "mismatched": 0,
+      "max_diff": 0
+    },
+    {
+      "name": "pool1",
+      "values": 467976,
+      "mismatched": 0,
+      "max_diff": 0
+    },
+    {
+      "name": "conv2+relu",
+      "values": 414120,
+      "mismatched": 0,
+      "max_diff": 0
+    },
+    {
+      "name": "pool2",
+      "values": 97104,
+      "mismatched": 0,
+      "max_diff": 0
+    },
+    {
+      "name": "conv3+relu",
+      "values": 587520,
+      "mismatched": 0,
+      "max_diff": 0
+    },
+    {
+      "name": "avgpool",
+      "values": 3264,
+      "mismatched": 0,
+      "max_diff": 0
+    },
+    {
+      "name": "linear",
+      "values": 306,
+      "mismatched": 0,
+      "max_diff": 0
+    }
+  ],
+  "host_matches_pytorch_int8": 102,
+  "acc_pytorch_fp32": 1.0,
+  "acc_pytorch_int8": 1.0,
+  "acc_c_host": 1.0,
+  "emulated_matches_pytorch_int8": 102,
+  "emulated_scores_identical": 102,
+  "acc_emulated": 1.0,
+  "flash_bytes": 4452,
+  "flash_weights_and_biases_bytes": 1600,
+  "ram_static_bytes": 23912,
+  "ram_buffer_bytes": 23905,
+  "ram_stack_bytes": 244,
+  "ram_total_bytes": 24156,
+  "flash_limit_bytes": 524288,
+  "ram_limit_bytes": 65536
+}
