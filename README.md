@@ -1,4 +1,6 @@
-# Smarter Devices, Smaller Models: Embedded AI for Bearing Fault Diagnosis
+# Smarter Devices, Smaller Models: Bearing Fault Diagnosis for Embedded AI
+
+**Break Through Tech AI Studio project with MathWorks (Team MathWorks 1B)**
 
 ### 👥 **Team Members**
 
@@ -18,147 +20,116 @@ Each member explored the data, trained their own model, and applied their own co
 
 ## 🎯 **Project Highlights**
 
-- Built models that diagnose bearing faults from vibration data: Normal, Inner Race Fault, and Outer Race Fault.
-- Our best model, a 1D CNN with structured pruning and INT8 quantization, scored 100% on the 102 test signals (99.2% mean over 5 seeds).
-- It shrank from 60.1 KB to about 1.1 KB of weights, 14x fewer parameters.
-- On an emulated STM32F303RE microcontroller it used 10.0 KB of RAM and 3.7 KB of flash, the lowest RAM of any model we tested.
+- Built models that classify bearings as Normal, Inner Race Fault, or Outer Race Fault from vibration data.
+- Our best model, a pruned and INT8-quantized 1D CNN, scored 100% on the test set (99.2% mean over 5 seeds).
+- Compression shrank it from 60.1 KB to about 1.1 KB of weights.
+- On an emulated STM32F303RE microcontroller, it used 10.0 KB of RAM and 3.7 KB of flash.
 
 ---
 
 ## 👩🏽‍💻 **Setup and Installation**
 
-1. Install Miniforge from https://github.com/conda-forge/miniforge/releases/latest.
-2. Clone the repo:
+1. Install [Miniforge](https://github.com/conda-forge/miniforge/releases/latest).
+2. Clone the repo and set up the environment:
    ```bash
    git clone https://github.com/Break-Through-Tech/MathWorks-1B-unlocking-embedded-ai-through-efficient-compression.git
    cd MathWorks-1B-unlocking-embedded-ai-through-efficient-compression
-   ```
-3. Create the environment:
-   ```bash
    mamba env create -f environment.yml
-   ```
-4. Activate it:
-   ```bash
    mamba activate mathworks1b
    ```
-5. Register the Jupyter kernel:
+3. Run the best model (the data is already in `data/`):
    ```bash
-   python -m ipykernel install --user --name mathworks1b --display-name "MathWorks 1B"
+   python notebooks/Landon/standardize_data.py
+   python notebooks/Landon/train_model.py
+   python notebooks/Landon/compress_model.py
    ```
-6. Start Jupyter and pick the "MathWorks 1B" kernel:
-   ```bash
-   jupyter lab
-   ```
-7. The data is in the `data/` folder. See `data/README.md` for details.
 
-To add a package, update `environment.yml`. Then run
-`mamba env update -f environment.yml --prune`.
+If a script stops with a segmentation fault (seen on macOS), run it on one thread:
 
-Each teammate's scripts live in `notebooks/<Name>/`.
+```bash
+OMP_NUM_THREADS=1 python -c "import torch,sys,runpy; torch.set_num_threads(1); s=sys.argv[1]; sys.argv=[s]; sys.path.insert(0,s.rsplit('/',1)[0]); runpy.run_path(s,run_name='__main__')" notebooks/Landon/train_model.py
+```
+
+**Repository layout:** `data/` holds the datasets, and `notebooks/<Name>/` holds each teammate's scripts and results.
+
+**Key files**
+
+| File | What it does |
+|------|--------------|
+| [Landon/train_model.py](notebooks/Landon/train_model.py) | Defines and trains the best model |
+| [Landon/compress_model.py](notebooks/Landon/compress_model.py) | Prunes, quantizes, and compares the compressed models |
+| [Liezeil/compress.py](notebooks/Liezeil/compress.py) | Compresses the spectrogram CNN |
+| [Rajarshi/hardware_runs/](notebooks/Rajarshi/hardware_runs/) | Emulates the models on an STM32F303RE |
 
 ---
 
 ## 🏗️ **Project Overview**
 
-This is our AI Studio project in the Break Through Tech AI Program, hosted by MathWorks.
+This Break Through Tech AI Studio project, hosted by MathWorks, diagnoses bearing faults from vibration sensor data. The goal is to preserve accuracy while using less memory, so the model suits embedded devices.
 
-**Objective:** build a fault diagnosis system that uses vibration sensor data to identify normal, inner race, and outer race conditions. The model must preserve accuracy while using less memory, so it suits embedded devices.
-
-**Why it matters:** unplanned downtime costs an estimated $169,889 per hour on average (source: abb.com). Catching faults early can:
-
-- Reduce unplanned downtime and extend equipment life.
-- Lower maintenance cost compared with scheduled inspections or emergency repairs.
-- Improve safety by finding faults before they damage surrounding equipment.
-
-**Timeline:**
-
-| Month | Phase |
-|-------|-------|
-| August | Exploratory data analysis |
-| September | Train and compare classic ML and deep learning models |
-| November | Compress with pruning, quantization, and projection |
-| December | Compare accuracy and size, and pick a model |
+**Business relevance:** unplanned downtime costs an estimated $169,889 per hour on average (source: abb.com). Catching faults early reduces downtime and maintenance cost, and improves safety.
 
 ---
 
 ## 📊 **Data Exploration**
 
-- Dataset: Rolling Element Bearing Fault Diagnosis, from Eric Bechhoefer.
-- Format: MATLAB (.mat) files.
-- It has 522 samples. Each sample has 5,000 vibration readings.
-- Split: 393 train, 27 validation, 102 test.
-- Classes are perfectly balanced.
-- The data came pre-segmented, balanced, and split.
-- All data comes from one lab test rig. Results may not carry to other machines.
-- The data arrived unstandardized. We compared per-sample z-score with global standardization.
-
-**EDA insights:**
-- Normal signals are steady noise.
-- Inner race faults show sharp, periodic spikes.
-- Outer race faults show smaller periodic spikes.
-- Standard deviation: 0.77 (Normal), 0.90 (Outer), 1.89 (Inner).
+- **Source:** Rolling Element Bearing Fault Diagnosis dataset from Eric Bechhoefer ([details](data/README.md)).
+- **Size and structure:** 522 samples of 5,000 readings each, in MATLAB files. Split into 393 train, 27 validation, and 102 test, with balanced classes.
+- **Preprocessing:** the data arrived segmented and split. We standardized it using the training mean and standard deviation, and made spectrograms for the 2D CNN.
+- **Assumption:** these signals from one lab test rig represent each condition.
 
 ![Signal standard deviation by bearing condition](notebooks/Bharathi/02_std_boxplot.png)
 
+*Inner race faults vibrate much harder. Normal and outer race overlap, so amplitude alone cannot separate them.*
+
 ![Spectrograms of the three bearing conditions](notebooks/Alayna/spectrograms.png)
+
+*Normal has no clear pattern, outer race shows regular low-frequency pulses, and inner race shows strong broadband bursts.*
 
 ---
 
 ## 🧠 **Model Development**
 
-**Traditional ML baselines:**
-- Logistic regression: about 90% accuracy.
-- SVM (RBF kernel): about 91% accuracy.
-- Decision tree on feature inputs: 99% unstandardized, 100% standardized.
+**Why these methods**
+- Classic ML models set a cheap baseline.
+- CNNs learn fault patterns directly from signals or spectrograms.
+- Structured pruning removes whole filters, and INT8 quantization stores each weight in 1 byte instead of 4.
 
-**Deep learning:**
-- 1D CNN (6,923 parameters): 100% test accuracy on 5 seeds.
-- Spectrogram 2D CNN (6,099 parameters): 100% test accuracy on 5 seeds.
-- Small 1D CNN (1,027 parameters, 7.0 KB): 99.0% test accuracy.
-- Large 1D CNN (47,683 parameters): 100% test accuracy.
+**Best model:** three 1D convolution layers (16, 32, 64 filters), global average pooling, and a linear classifier.
 
-**Compression:**
-- Pruning: unstructured (global L1, 50% to 98% sparsity) and structured
-  (filter removal, 75% down to 12.5% of filters kept), with fine-tuning.
-- Quantization: INT8 post-training quantization with BatchNorm folded into the
-  convolutions.
+**Training and compression:** trained in PyTorch with Adam (learning rate 0.001), batch size 32, and up to 30 epochs, keeping the lowest validation loss. We then pruned to 4, 8, and 16 filters, fine-tuned, and quantized to INT8.
 
 ---
 
 ## 📈 **Results & Key Findings**
 
-### Best model: 1D CNN, structured pruning (4-8-16 filters) + INT8
-
-![Parameters, weight storage and accuracy before and after compression](notebooks/Rajarshi/hardware_runs/team/landon_compression.png)
-
-### Hardware simulation
-
-We ran the compressed models on an emulated STM32F303RE (512 KB flash, 64 KB RAM). Flash is the whole compiled program, not only the weights. See [the simulation notes](notebooks/Rajarshi/hardware_runs/team/README.md) for the method and its limits.
+| Model | Test accuracy |
+|-------|---------------|
+| Logistic regression (baseline) | 89.2% |
+| SVM (baseline) | 91.2% |
+| Decision tree | 99.0% |
+| Small 1D CNN | 99.0% |
+| Large 1D CNN | 100% |
+| Spectrogram 2D CNN | 100% |
+| **Best: 1D CNN, pruned + INT8** | **100%** |
 
 ![Accuracy, RAM and flash of each compressed model on the STM32F303RE](notebooks/Rajarshi/hardware_runs/team/simulation_results.png)
 
-### What we learned
+---
 
-- Models can get very small. Several kept 100% test accuracy with only a few KB.
-- Turning vibration into spectrograms let us use image-classification models on sensor data.
-- Unstructured pruning saved no memory. Size only dropped when we removed whole filters.
+## 💡 **Discussion & Reflection**
+
+- **Worked:** CNNs needed no hand-made features, and structured pruning plus quantization shrank them sharply.
+- **Didn't work:** unstructured pruning saved no memory, because zeroed weights are still stored.
+- **Didn't work:** quantization alone could not fit the large CNN into the board's 64 KB of RAM.
 
 ---
 
 ## 🚀 **Next Steps**
 
-**Limitations**
-
-- Lab-only data: every signal came from one test rig in controlled conditions.
-- The test set (102 signals, 34 per class) is too small to separate our best models. One mistake moves accuracy by about 1%.
-- The models only know three classes. A new or combined fault is forced into one of them.
-
-**Potential next steps**
-
-- Test on the original dataset's real-world recordings and on noisy signals.
-- Build a simple UI to compare accuracy, size, and speed across models.
-- Train an anomaly detector on Normal data to flag unknown faults.
-- Run the models on a physical board to measure latency and power.
+- Test on real-world and noisy recordings. All our data is from one lab rig.
+- Collect a larger test set. With 102 samples, we cannot separate the best models.
+- Add anomaly detection, since the models only know three classes.
 
 ---
 
